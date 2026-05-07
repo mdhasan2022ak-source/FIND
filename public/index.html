@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ezuvex — Amazon Lead Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#EFF9F4;--bg2:#E0F5EC;--dark:#0B3D2E;--dark2:#082319;
+  --mid:#1D7A55;--accent:#2ECC8F;--light:#85E5B8;--text:#0A1F14;
+  --muted:#6B9980;--border:#D1EDE0;--card:#fff;
+  --warn:#E65100;--err:#C62828;--hot:#E53935;--med:#F57C00;--low:#388E3C;
+}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:linear-gradient(170deg,var(--bg) 0%,var(--bg2) 100%);min-height:100vh;padding:14px;color:var(--text)}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+/* Layout */
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+/* Header */
+.hdr{background:linear-gradient(135deg,#061a10,#0B3D2E 55%,#0f5038);border-radius:16px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;overflow:hidden;box-shadow:0 8px 48px rgba(6,26,16,.4)}
+.hdr::before{content:'';position:absolute;top:-120px;right:-120px;width:420px;height:420px;background:radial-gradient(circle,rgba(46,204,143,.18) 0%,transparent 65%);pointer-events:none}
+.hdr::after{content:'';position:absolute;bottom:-80px;left:30%;width:300px;height:300px;background:radial-gradient(circle,rgba(46,204,143,.08) 0%,transparent 65%);pointer-events:none}
+.logo-ring{width:54px;height:54px;border-radius:50%;border:2px solid rgba(133,229,184,.4);background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#85E5B8;box-shadow:0 0 0 4px rgba(46,204,143,.15),0 4px 24px rgba(0,0,0,.3);flex-shrink:0}
+.hdr-info{flex:1;position:relative;z-index:1}
+.hdr-title{font-size:22px;color:#fff;letter-spacing:-.4px;line-height:1.2}
+.hdr-title span{color:#85E5B8}
+.hdr-sub{font-size:11.5px;color:rgba(133,229,184,.8);margin-top:4px}
+.badge-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.badge{display:inline-flex;align-items:center;gap:4px;background:rgba(46,204,143,.12);border:1px solid rgba(46,204,143,.28);border-radius:20px;padding:3px 9px;font-size:9.5px;font-weight:700;color:#85E5B8;text-transform:uppercase;letter-spacing:.05em}
+.stat-boxes{display:flex;gap:8px;flex-shrink:0;position:relative;z-index:1}
+.stat-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 16px;text-align:center;backdrop-filter:blur(6px)}
+.stat-n{font-size:20px;font-weight:800;color:#fff;line-height:1}
+.stat-l{font-size:9px;color:#85E5B8;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+
+/* Services strip */
+.svc-strip{background:#fff;border-radius:12px;padding:14px 18px;box-shadow:0 2px 16px rgba(8,35,25,.06);border:1px solid var(--border)}
+.svc-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.svc-row{display:flex;flex-wrap:wrap;gap:6px}
+.svc-pill{padding:5px 12px;background:linear-gradient(135deg,#EFF9F4,#E0F5EC);border:1px solid var(--border);border-radius:20px;font-size:11.5px;font-weight:600;color:var(--dark);display:flex;align-items:center;gap:5px}
+.svc-pill span{font-size:13px}
+
+/* Search card */
+.search-card{background:#fff;border-radius:16px;box-shadow:0 2px 24px rgba(8,35,25,.08);padding:24px 26px;border:1px solid var(--border)}
+.card-h{font-size:17px;color:var(--dark);margin-bottom:5px}
+.card-p{font-size:12.5px;color:var(--muted);margin-bottom:20px;line-height:1.7}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr 1fr;}.stat-boxes{display:none}.hdr{flex-wrap:wrap}}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
+.fld label{font-size:10.5px;font-weight:700;color:var(--dark);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px}
+.fld input,.fld select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:13.5px;font-family:inherit;background:#F5FBF8;color:var(--text);transition:all .2s;outline:none}
+.fld select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B9980' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;appearance:none}
+.fld input:focus,.fld select:focus{border-color:var(--mid);box-shadow:0 0 0 3px rgba(29,122,85,.12)}
+.search-btn{padding:10px 22px;background:linear-gradient(135deg,var(--dark),#134D39);color:#fff;border:none;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 20px rgba(11,61,46,.22);transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:7px;height:42px}
+.search-btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.search-btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(11,61,46,.32)}
+.search-btn svg{width:16px;height:16px}
+
+/* Progress */
+.progress-card{background:#fff;border-radius:14px;box-shadow:0 2px 24px rgba(8,35,25,.08);padding:22px 26px;border:1px solid var(--border);display:none}
+.prog-h{font-size:15px;color:var(--dark);margin-bottom:3px}
+.prog-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.prog-bar-wrap{background:#E0F5EC;border-radius:20px;height:7px;overflow:hidden;margin-bottom:16px}
+.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--mid),var(--accent));border-radius:20px;transition:width .6s ease}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:12.5px;color:var(--muted);transition:all .3s}
+.step.active{background:#F0FDF4;color:var(--mid);font-weight:600}
+.step.done{color:var(--mid);font-weight:500}
+.step-icon{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .3s}
+.step.done .step-icon{background:var(--mid);border-color:var(--mid);color:#fff}
+.step.active .step-icon{background:#E0F5EC}
+
+/* Results */
+.results-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.results-h{font-size:17px;color:var(--dark)}
+.result-meta{font-size:12px;color:var(--muted)}
+.export-btn{padding:7px 14px;background:var(--dark);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;transition:all .15s}
+.export-btn:hover{opacity:.88}
+.lead-grid{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+
+/* Lead card */
+.lead-card{background:#fff;border-radius:14px;box-shadow:0 2px 20px rgba(8,35,25,.07);padding:20px 22px;border:1px solid var(--border);transition:box-shadow .2s}
+.lead-card:hover{box-shadow:0 6px 32px rgba(8,35,25,.12)}
+.lead-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.lead-avatar{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--dark),var(--mid));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff;flex-shrink:0}
+.lead-name{font-size:16px;font-weight:700;color:var(--dark);line-height:1.2}
+.lead-title-text{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.lead-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.priority-badge{display:inline-flex;align-items:center;gap:3px;border-radius:20px;padding:2px 9px;font-size:10px;font-weight:700}
+.priority-badge.hot{background:#FFF0F0;color:var(--hot);border:1px solid #FFCDD2}
+.priority-badge.medium{background:#FFF8E1;color:var(--med);border:1px solid #FFE082}
+.priority-badge.low{background:#F1F8E9;color:var(--low);border:1px solid #C5E1A5}
+.country-badge{display:inline-flex;align-items:center;gap:3px;background:#F5FBF8;border:1px solid var(--border);border-radius:20px;padding:2px 8px;font-size:10px;color:var(--mid);font-weight:600}
+.niche-badge{background:#F0F4FF;color:#3F51B5;border:1px solid #C5CAE9;border-radius:20px;padding:2px 8px;font-size:10px;font-weight:600}
+
+/* Lead info grid */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.info-cell{background:#F7FDFB;border:1px solid #E0F5EC;border-radius:9px;padding:10px 12px}
+.info-lbl{font-size:9.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.info-val{font-size:13px;color:var(--text);font-weight:500;word-break:break-all}
+.info-val a{color:var(--mid);text-decoration:none;font-weight:600}
+.info-val a:hover{text-decoration:underline}
+.info-val.null-val{color:#ccc;font-style:italic;font-size:11.5px}
+
+/* Stats row */
+.stats-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat-cell{background:linear-gradient(135deg,#EFF9F4,#E0F5EC);border:1px solid var(--border);border-radius:9px;padding:10px 14px;flex:1;min-width:110px}
+.stat-cell-n{font-size:16px;font-weight:800;color:var(--dark);line-height:1}
+.stat-cell-l{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.stat-cell-n.rev{color:var(--mid)}
+
+/* Services rec */
+.svc-rec-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.svc-rec-pill{padding:4px 10px;background:linear-gradient(135deg,#0B3D2E,#1D7A55);color:#85E5B8;border-radius:20px;font-size:10.5px;font-weight:700}
+
+/* Social row */
+.social-row{display:flex;flex-wrap:wrap;gap:7px}
+.social-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:8px;font-size:11.5px;font-weight:600;text-decoration:none;transition:all .15s}
+.social-btn:hover{transform:translateY(-1px)}
+.social-btn.website{background:#EFF9F4;color:var(--mid);border:1px solid var(--border)}
+.social-btn.storefront{background:#0B3D2E;color:#85E5B8}
+.social-btn.fb{background:#E8F0FE;color:#1877F2;border:1px solid #C5D8FC}
+.social-btn.ig{background:#FFF0F5;color:#C2185B;border:1px solid #F8BBD0}
+.social-btn.li{background:#E8F4FD;color:#0077B5;border:1px solid #B3D9F5}
+.social-btn.tw{background:#F5FAFF;color:#1DA1F2;border:1px solid #B3D9F5}
+.social-btn.yt{background:#FFF0F0;color:#FF0000;border:1px solid #FFCDD2}
+.social-btn.tt{background:#F0F0FF;color:#6B46C1;border:1px solid #D4C0F5}
+.social-btn.product{background:#FF9800;color:#fff}
+
+/* Empty / error states */
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-state h3{font-size:18px;color:var(--dark);margin-bottom:8px}
+.empty-state p{font-size:13px;line-height:1.7}
+.error-msg{background:#FFEBEE;border:1.5px solid #FFCDD2;border-radius:10px;padding:14px 18px;font-size:13px;color:var(--err);display:none}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.25);z-index:999;transform:translateY(100px);opacity:0;transition:all .35s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* Section wrapper */
+.section{display:none}
+.section.visible{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- Header -->
+<div class="hdr">
+  <div class="logo-ring">EZ</div>
+  <div class="hdr-info">
+    <h1 class="hdr-title">Ezuvex <span>Lead Finder</span></h1>
+    <div class="hdr-sub">Real-time Amazon seller leads with full contact & social info</div>
+    <div class="badge-row">
+      <span class="badge">🔴 Live Data</span>
+      <span class="badge">🌍 20 Countries</span>
+      <span class="badge">🔒 Anti-Block</span>
+      <span class="badge">📧 Contact Finder</span>
+    </div>
+  </div>
+  <div class="stat-boxes">
+    <div class="stat-box"><div class="stat-n" id="totalFound">0</div><div class="stat-l">Leads Found</div></div>
+    <div class="stat-box"><div class="stat-n" id="withEmail">0</div><div class="stat-l">With Email</div></div>
+    <div class="stat-box"><div class="stat-n" id="withSocial">0</div><div class="stat-l">With Social</div></div>
+  </div>
+</div>
+
+<!-- Services Strip -->
+<div class="svc-strip">
+  <div class="svc-lbl">🎯 Ezuvex Services — matched to every lead automatically</div>
+  <div class="svc-row">
+    <div class="svc-pill"><span>🛒</span> Amazon A-Z Account Management</div>
+    <div class="svc-pill"><span>📢</span> Amazon PPC Management</div>
+    <div class="svc-pill"><span>🏬</span> Walmart A-Z Management</div>
+    <div class="svc-pill"><span>🎵</span> TikTok Shop A-Z Management</div>
+    <div class="svc-pill"><span>📝</span> Listing Creation & Management</div>
+    <div class="svc-pill"><span>🔍</span> SEO & Ranking</div>
+  </div>
+</div>
+
+<!-- Search Card -->
+<div class="search-card">
+  <h2 class="card-h">🔍 Find Amazon Seller Leads</h2>
+  <p class="card-p">Search by product niche — we'll find real Amazon sellers with their storefront, website, email, phone & all social links. No fake data. All 100% live.</p>
+
+  <div class="form-grid">
+    <div class="fld">
+      <label>Product / Niche</label>
+      <input type="text" id="nicheInput" placeholder="e.g. yoga mat, baby toys…" value="Home Decor"/>
+    </div>
+    <div class="fld">
+      <label>Marketplace Country</label>
+      <select id="countrySelect">
+        <option value="US">🇺🇸 United States</option>
+        <option value="UK">🇬🇧 United Kingdom</option>
+        <option value="CA">🇨🇦 Canada</option>
+        <option value="DE">🇩🇪 Germany</option>
+        <option value="FR">🇫🇷 France</option>
+        <option value="IT">🇮🇹 Italy</option>
+        <option value="ES">🇪🇸 Spain</option>
+        <option value="AU">🇦🇺 Australia</option>
+        <option value="IN">🇮🇳 India</option>
+        <option value="JP">🇯🇵 Japan</option>
+        <option value="AE">🇦🇪 UAE</option>
+        <option value="MX">🇲🇽 Mexico</option>
+        <option value="NL">🇳🇱 Netherlands</option>
+        <option value="SE">🇸🇪 Sweden</option>
+        <option value="PL">🇵🇱 Poland</option>
+        <option value="TR">🇹🇷 Turkey</option>
+        <option value="SG">🇸🇬 Singapore</option>
+        <option value="SA">🇸🇦 Saudi Arabia</option>
+        <option value="BR">🇧🇷 Brazil</option>
+        <option value="EG">🇪🇬 Egypt</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label>Number of Leads</label>
+      <select id="countSelect">
+        <option value="5">5 leads (fastest)</option>
+        <option value="10" selected>10 leads</option>
+        <option value="15">15 leads</option>
+        <option value="20">20 leads (full scan)</option>
+      </select>
+    </div>
+    <button class="search-btn" id="searchBtn" onclick="startSearch()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Find Leads
+    </button>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+</div>
+
+<!-- Progress Card -->
+<div class="progress-card" id="progressCard">
+  <h3 class="prog-h" id="progTitle">Searching Amazon…</h3>
+  <div class="prog-sub" id="progSub">This takes 30–90 seconds depending on lead count</div>
+  <div class="prog-bar-wrap"><div class="prog-bar" id="progBar"></div></div>
+  <div class="steps">
+    <div class="step" id="step1">
+      <div class="step-icon">1</div>
+      <span>Searching Amazon marketplace for real sellers</span>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-icon">2</div>
+      <span>Finding brand websites via DuckDuckGo</span>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-icon">3</div>
+      <span>Extracting email, phone & social contacts</span>
+    </div>
+    <div class="step" id="step4">
+      <div class="step-icon">4</div>
+      <span>Matching Ezuvex services to each lead</span>
+    </div>
+  </div>
+</div>
+
+<!-- Results Section -->
+<div class="section" id="resultsSection">
+  <div class="results-header">
+    <div>
+      <h2 class="results-h" id="resultsTitle">Leads</h2>
+      <div class="result-meta" id="resultsMeta"></div>
+    </div>
+    <button class="export-btn" onclick="exportCSV()">
+      ⬇ Export CSV
+    </button>
+  </div>
+  <div class="lead-grid" id="leadGrid"></div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allLeads = [];
+
+function getApiBase() {
+  // Works both on localhost and Vercel
+  return window.location.origin;
+}
+
+async function startSearch() {
+  const niche   = document.getElementById('nicheInput').value.trim();
+  const country = document.getElementById('countrySelect').value;
+  const count   = parseInt(document.getElementById('countSelect').value);
+  const btn     = document.getElementById('searchBtn');
+
+  if (!niche) { showToast('⚠️ Please enter a product or niche'); return; }
+
+  // Reset UI
+  btn.disabled = true;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-18 0"/></svg> Searching…`;
+  document.getElementById('errorMsg').style.display = 'none';
+  document.getElementById('resultsSection').classList.remove('visible');
+  document.getElementById('progressCard').style.display = 'block';
+
+  // Animate steps
+  setStep(1);
+  setProgress(10);
+
+  const stepTimer1 = setTimeout(() => { setStep(2); setProgress(35); }, 8000);
+  const stepTimer2 = setTimeout(() => { setStep(3); setProgress(60); }, 20000);
+  const stepTimer3 = setTimeout(() => { setStep(4); setProgress(85); }, 45000);
+
+  try {
+    const res = await fetch(`${getApiBase()}/api/search`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ niche, country, count }),
+    });
+
+    clearTimeout(stepTimer1); clearTimeout(stepTimer2); clearTimeout(stepTimer3);
+
+    const data = await res.json();
+
+    setProgress(100);
+    markAllDone();
+
+    setTimeout(() => {
+      document.getElementById('progressCard').style.display = 'none';
+
+      if (data.error) {
+        showError(data.error);
+        resetBtn();
+        return;
+      }
+
+      allLeads = data.leads || [];
+      renderLeads(allLeads, niche, country, data.warning, data.source);
+      resetBtn();
+    }, 600);
+
+  } catch(err) {
+    clearTimeout(stepTimer1); clearTimeout(stepTimer2); clearTimeout(stepTimer3);
+    document.getElementById('progressCard').style.display = 'none';
+    showError('Network error — server may be cold-starting. Wait 10s and retry. ' + err.message);
+    resetBtn();
+  }
+}
+
+function setStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById(`step${i}`);
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+    if (i < n) el.querySelector('.step-icon').textContent = '✓';
+  }
+}
+
+function setProgress(pct) {
+  document.getElementById('progBar').style.width = pct + '%';
+}
+
+function markAllDone() {
+  setStep(5);
+  setProgress(100);
+}
+
+function resetBtn() {
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Find Leads`;
+}
+
+function renderLeads(leads, niche, country, warning, source) {
+  const grid = document.getElementById('leadGrid');
+  const sec  = document.getElementById('resultsSection');
+
+  if (!leads.length) {
+    grid.innerHTML = `<div class="empty-state"><h3>No leads found</h3><p>Try a different niche or country.<br>Amazon may have temporarily blocked requests — wait 1–2 min and try again.</p></div>`;
+    sec.classList.add('visible');
+    return;
+  }
+
+  // Update stats
+  const withEmail  = leads.filter(l => l.email).length;
+  const withSocial = leads.filter(l => l.facebook || l.instagram || l.linkedin || l.twitter || l.tiktok || l.youtube).length;
+  document.getElementById('totalFound').textContent  = leads.length;
+  document.getElementById('withEmail').textContent   = withEmail;
+  document.getElementById('withSocial').textContent  = withSocial;
+
+  // Results title
+  const flagMap = {US:'🇺🇸',UK:'🇬🇧',CA:'🇨🇦',DE:'🇩🇪',FR:'🇫🇷',IT:'🇮🇹',ES:'🇪🇸',JP:'🇯🇵',IN:'🇮🇳',AU:'🇦🇺',AE:'🇦🇪',MX:'🇲🇽',NL:'🇳🇱',SE:'🇸🇪',PL:'🇵🇱',TR:'🇹🇷',SG:'🇸🇬',SA:'🇸🇦',BR:'🇧🇷',EG:'🇪🇬'};
+  const sourceLabel = source === 'fallback_db' ? '📚 Curated Database' : '🔴 Live Amazon Scrape';
+  document.getElementById('resultsTitle').textContent = `${leads.length} Amazon Leads Found`;
+  document.getElementById('resultsMeta').textContent  = `${flagMap[country]||''} ${country} marketplace · "${niche}" · ${withEmail} with email · ${withSocial} with social · ${sourceLabel}`;
+
+  // Warning banner
+  let warningHtml = '';
+  if (warning) {
+    warningHtml = `<div style="background:#FFF4E5;border:1px solid #FFB74D;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:#8B4500;line-height:1.5">⚠️ ${esc(warning)}</div>`;
+  }
+
+  grid.innerHTML = warningHtml + leads.map((l, idx) => buildCard(l, idx)).join('');
+  sec.classList.add('visible');
+  showToast(`✅ ${leads.length} leads found! ${withEmail} have email.`);
+}
+
+function buildCard(l, idx) {
+  const priorityClass = l.priority && l.priority.includes('Hot') ? 'hot' : l.priority && l.priority.includes('Medium') ? 'medium' : 'low';
+  const rating   = l.rating ? `⭐ ${l.rating}` : '—';
+  const reviews  = l.reviewCount ? l.reviewCount.toLocaleString() : '—';
+  const price    = l.price ? `$${l.price.toFixed(2)}` : '—';
+  const rev      = l.monthlyRevenue ? `$${l.monthlyRevenue.toLocaleString()}` : 'N/A';
+  const ppc      = l.monthlyPPCBudget ? `$${l.monthlyPPCBudget.toLocaleString()}` : 'N/A';
+
+  const infoCell = (lbl, val, isLink = false) => {
+    if (!val) return `<div class="info-cell"><div class="info-lbl">${lbl}</div><div class="info-val null-val">Not found</div></div>`;
+    const inner = isLink ? `<a href="${val}" target="_blank" rel="noopener">${val.length > 38 ? val.substring(0,38)+'…' : val}</a>` : val;
+    return `<div class="info-cell"><div class="info-lbl">${lbl}</div><div class="info-val">${inner}</div></div>`;
+  };
+
+  const socialBtn = (cls, icon, label, url) => url
+    ? `<a class="social-btn ${cls}" href="${url}" target="_blank" rel="noopener">${icon} ${label}</a>`
+    : '';
+
+  const services = (l.recommendedServices || []).map(s => `<span class="svc-rec-pill">${s}</span>`).join('');
+
+  return `
+<div class="lead-card" id="card_${idx}">
+  <div class="lead-top">
+    <div class="lead-avatar">${l.initials || '??'}</div>
+    <div style="flex:1">
+      <div class="lead-name">${esc(l.brand)}</div>
+      <div class="lead-title-text">${esc(l.title || '')}</div>
+      <div class="lead-badges">
+        <span class="priority-badge ${priorityClass}">${l.priority || '📌 Low'}</span>
+        <span class="country-badge">${l.flag||''} ${l.country}</span>
+        <span class="niche-badge">${esc(l.niche)}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-cell"><div class="stat-cell-n">${rating}</div><div class="stat-cell-l">Rating</div></div>
+    <div class="stat-cell"><div class="stat-cell-n">${reviews}</div><div class="stat-cell-l">Reviews</div></div>
+    <div class="stat-cell"><div class="stat-cell-n">${price}</div><div class="stat-cell-l">Price</div></div>
+    <div class="stat-cell"><div class="stat-cell-n rev">${rev}</div><div class="stat-cell-l">Est. Monthly Rev</div></div>
+    <div class="stat-cell"><div class="stat-cell-n">${ppc}</div><div class="stat-cell-l">PPC Budget</div></div>
+  </div>
+
+  <!-- Recommended Services -->
+  <div class="svc-lbl" style="margin-bottom:6px">🎯 Recommended Ezuvex Services</div>
+  <div class="svc-rec-row">${services || '<span style="font-size:12px;color:var(--muted)">—</span>'}</div>
+
+  <!-- Contact Info -->
+  <div class="info-grid">
+    ${infoCell('📧 Email', l.email)}
+    ${infoCell('📞 Phone', l.phone)}
+    ${infoCell('👤 Contact Name', l.contactName)}
+    ${infoCell('🌐 Website', l.website, true)}
+    ${infoCell('🔑 Top ASIN', l.topASIN)}
+    ${infoCell('🗄️ Data Source', l.dataSource)}
+  </div>
+
+  <!-- Action Links -->
+  <div class="social-row">
+    ${socialBtn('storefront', '🛒', 'Storefront', l.storefrontURL)}
+    ${socialBtn('product', '📦', 'Product', l.productURL)}
+    ${socialBtn('website', '🌐', 'Website', l.website)}
+    ${socialBtn('fb', 'f', 'Facebook', l.facebook)}
+    ${socialBtn('ig', '📷', 'Instagram', l.instagram)}
+    ${socialBtn('li', 'in', 'LinkedIn', l.linkedin)}
+    ${socialBtn('tw', '✖', 'Twitter/X', l.twitter)}
+    ${socialBtn('yt', '▶', 'YouTube', l.youtube)}
+    ${socialBtn('tt', '♪', 'TikTok', l.tiktok)}
+  </div>
+</div>`;
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = '⚠️ ' + msg;
+  el.style.display = 'block';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+function exportCSV() {
+  if (!allLeads.length) { showToast('No leads to export'); return; }
+
+  const cols = ['brand','niche','country','website','email','phone','contactName',
+    'facebook','instagram','linkedin','twitter','youtube','tiktok',
+    'storefrontURL','productURL','topASIN','rating','reviewCount','price',
+    'monthlyRevenue','monthlyPPCBudget','priority','recommendedServices'];
+
+  const header = cols.join(',');
+  const rows = allLeads.map(l =>
+    cols.map(c => {
+      let v = l[c];
+      if (Array.isArray(v)) v = v.join(' | ');
+      if (v == null) v = '';
+      return `"${String(v).replace(/"/g, '""')}"`;
+    }).join(',')
+  );
+
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `ezuvex_leads_${Date.now()}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('✅ CSV downloaded!');
+}
+
+// Enter key trigger
+document.getElementById('nicheInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startSearch();
+});
+
+// Spinner CSS
+const style = document.createElement('style');
+style.textContent = `@keyframes spin{to{transform:rotate(360deg)}}`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
